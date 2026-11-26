@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tolga Studio — Open-Source Dev Starters &amp; Freelance Tools</title>
+  <meta name="description" content="Anti-slop React 19 UI kits, Next.js interview flashcards, offline freelancer invoice/tax trackers, and client SOW quote guardrails by Tolga Osmanli." />
+  <meta property="og:title" content="Tolga Studio — Dev Starters & Freelance Systems" />
+  <meta property="og:description" content="Try 4 free MIT browser tools live or grab the complete Pro bundles ($2–$5 USD one-time)." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://tolga571.github.io/" />
+  <meta property="og:image" content="https://tolga571.github.io/assets/scopeforge.png" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    "name": "Tolga Studio Developer & Freelancer Tools",
+    "itemListElement": [
+      {"@type": "SoftwareApplication", "position": 1, "name": "ScopeForge Pro", "applicationCategory": "BusinessApplication", "offers": {"@type": "Offer", "price": "2.40", "priceCurrency": "USD"}, "url": "https://jumpertheme.gumroad.com/l/scopeforge-pro/SCOPE40"},
+      {"@type": "SoftwareApplication", "position": 2, "name": "QuietCraft UI Pro", "applicationCategory": "DeveloperApplication", "offers": {"@type": "Offer", "price": "3.00", "priceCurrency": "USD"}, "url": "https://jumpertheme.gumroad.com/l/quietcraft-ui-pro/FIRST50"},
+      {"@type": "SoftwareApplication", "position": 3, "name": "SoloLedger Pro", "applicationCategory": "FinanceApplication", "offers": {"@type": "Offer", "price": "2.40", "priceCurrency": "USD"}, "url": "https://jumpertheme.gumroad.com/l/sololedger-pro/SOLO40"},
+      {"@type": "CreativeWork", "position": 4, "name": "Next.js & TypeScript Interview Flashcards", "offers": {"@type": "Offer", "price": "2.00", "priceCurrency": "USD"}, "url": "https://jumpertheme.gumroad.com/l/nextjs-interview-flashcards"}
+    ]
+  }
+  </script>
+  <style>
+    :root {
+      --bg: #141413;
+      --surface: #1b1b19;
+      --raised: #242320;
+      --ink: #efece6;
+      --ink-2: #b9b3a8;
+      --muted: #8a847a;
+      --line: rgba(239, 236, 230, 0.12);
+      --accent: #22c55e;
+      --accent-btn: #166534;
+      --accent-hover: #14532d;
+      --font: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+    }
+    html[data-theme="light"] {
+      --bg: #f7f5f0;
+      --surface: #fdfcf9;
+      --raised: #efebe2;
+      --ink: #1b1917;
+      --ink-2: #575148;
+      --muted: #787166;
+      --line: rgba(27, 25, 23, 0.11);
+      --accent: #166534;
+      --accent-btn: #166534;
+      --accent-hover: #14532d;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font);
+      font-size: 14px;
+      line-height: 1.55;
+    }
+    .num { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 24px 16px 64px; }
+    .nav {
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 12px;
+      padding: 12px 16px; border-radius: 12px;
+      background: var(--surface); border: 1px solid var(--line);
+      margin-bottom: 32px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 15px; }
+    .dot { width: 10px; height: 10px; border-radius: 3px; background: var(--accent); display: inline-block; }
+    .nav-links { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 8px 14px; border-radius: 8px; border: 1px solid var(--line);
+      background: var(--surface); color: var(--ink); font-weight: 500;
+      text-decoration: none; cursor: pointer;
+    }
+    .btn:hover { background: var(--raised); }
+    .btn-primary {
+      background: var(--accent-btn); border-color: var(--accent-btn); color: #ffffff;
+    }
+    .btn-primary:hover { background: var(--accent-hover); }
+
+    .hero { margin-bottom: 32px; }
+    .hero h1 {
+      font-size: 38px; line-height: 1.1; letter-spacing: -0.025em;
+      margin: 0 0 12px; max-width: 24ch;
+    }
+    .hero p { color: var(--ink-2); font-size: 16px; margin: 0 0 20px; max-width: 62ch; }
+
+    .filters { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; }
+    .filter-btn {
+      padding: 6px 12px; border-radius: 8px; border: 1px solid var(--line);
+      background: var(--surface); color: var(--ink-2); cursor: pointer; font-weight: 500;
+    }
+    .filter-btn.active { background: var(--accent-btn); color: #ffffff; border-color: var(--accent-btn); }
+
+    .grid {
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px;
+    }
+    .card {
+      background: var(--surface); border: 1px solid var(--line);
+      border-radius: 12px; overflow: hidden; display: flex; flex-direction: column;
+    }
+    .card img {
+      width: 100%; aspect-ratio: 16 / 9; object-fit: cover; display: block;
+      border-bottom: 1px solid var(--line);
+    }
+    .card-body { padding: 20px; display: flex; flex-direction: column; flex: 1; justify-content: space-between; gap: 16px; }
+    .card-top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+    .card-title { font-size: 18px; font-weight: 600; margin: 0; }
+    .price-pill {
+      padding: 3px 8px; border-radius: 6px; font-size: 12px; font-weight: 600;
+      background: var(--raised); border: 1px solid var(--line); white-space: nowrap;
+    }
+    .card-desc { color: var(--ink-2); margin: 8px 0 0; }
+    .card-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .hidden { display: none !important; }
+
+    .footer {
+      margin-top: 48px; padding-top: 20px; border-top: 1px solid var(--line);
+      display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+      color: var(--muted); font-size: 13px;
+    }
+    .footer a { color: var(--ink-2); }
+    @media (max-width: 780px) {
+      .grid { grid-template-columns: 1fr; }
+      .hero h1 { font-size: 28px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="nav">
+      <div class="brand">
+        <span class="dot" aria-hidden="true"></span>
+        <span>Tolga Studio · MIT &amp; Pro Systems</span>
+      </div>
+      <nav class="nav-links">
+        <button id="themeBtn" class="btn" type="button">Light Mode</button>
+        <a class="btn" href="https://github.com/tolga571" target="_blank" rel="noopener">GitHub (@tolga571)</a>
+        <a class="btn btn-primary" href="https://jumpertheme.gumroad.com/" target="_blank" rel="noopener">Gumroad Storefront</a>
+      </nav>
+    </header>
+
+    <section class="hero">
+      <h1>Zero-Bloat Developer Kits &amp; Offline Freelance Systems</h1>
+      <p>
+        Every product ships with a live open-source MIT browser demo you can test right now — plus a complete one-time USD bundle (offline HTML apps, audited Excel workbooks, AI agent guardrails &amp; print-ready PDFs).
+      </p>
+      <div class="filters" role="group" aria-label="Filter tools by category">
+        <button class="filter-btn active" data-cat="all" type="button">All Tools (4)</button>
+        <button class="filter-btn" data-cat="freelance" type="button">Freelance &amp; Finance</button>
+        <button class="filter-btn" data-cat="dev" type="button">React &amp; Next.js Dev</button>
+      </div>
+    </section>
+
+    <main class="grid" id="toolGrid">
+      <article class="card" data-cat="freelance">
+        <img src="assets/scopeforge.png" alt="ScopeForge Pro Client Proposal and WBS Studio preview" />
+        <div class="card-body">
+          <div>
+            <div class="card-top">
+              <h2 class="card-title">ScopeForge Pro — Client SOW &amp; Quote Studio</h2>
+              <span class="price-pill num">$2.40 w/ SCOPE40</span>
+            </div>
+            <p class="card-desc">
+              Calculate risk-adjusted WBS quotes, lock 2-round revision guardrails, print A4 PDF Statements of Work, and run the 75-formula 2026 Excel margin engine.
+            </p>
+          </div>
+          <div class="card-actions">
+            <a class="btn" href="https://tolga571.github.io/scopeforge-lite/" target="_blank" rel="noopener">Try Live MIT Calculator</a>
+            <a class="btn btn-primary" href="https://jumpertheme.gumroad.com/l/scopeforge-pro/SCOPE40" target="_blank" rel="noopener">Get Pro Bundle ($2.40)</a>
+          </div>
+        </div>
+      </article>
+
+      <article class="card" data-cat="dev">
+        <img src="assets/quietcraft.png" alt="QuietCraft UI Pro React 19 and Tailwind v4 Kit preview" />
+        <div class="card-body">
+          <div>
+            <div class="card-top">
+              <h2 class="card-title">QuietCraft UI Pro — Anti-Slop SaaS Kit &amp; AI Rules</h2>
+              <span class="price-pill num">$3.00 w/ FIRST50</span>
+            </div>
+            <p class="card-desc">
+              16-block React 19 + Tailwind v4 starter with Graphite/Warm/Ink palettes, pure-SVG charts, Ctrl+K palette, standalone HTML &amp; AGENTS.md / CLAUDE.md UI rules.
+            </p>
+          </div>
+          <div class="card-actions">
+            <a class="btn" href="https://tolga571.github.io/quietcraft-ui-lite/" target="_blank" rel="noopener">Try Live React Demo</a>
+            <a class="btn btn-primary" href="https://jumpertheme.gumroad.com/l/quietcraft-ui-pro/FIRST50" target="_blank" rel="noopener">Get Pro Kit ($3.00)</a>
+          </div>
+        </div>
+      </article>
+
+      <article class="card" data-cat="freelance">
+        <img src="assets/sololedger.png" alt="SoloLedger Pro Offline Freelance Invoice and Cashflow preview" />
+        <div class="card-body">
+          <div>
+            <div class="card-top">
+              <h2 class="card-title">SoloLedger Pro — Offline Invoice &amp; Tax OS</h2>
+              <span class="price-pill num">$2.40 w/ SOLO40</span>
+            </div>
+            <p class="card-desc">
+              Single-file EN/TR cashflow app with A4 PDF invoices, subscription burn radar, 28-formula 5-tab Excel workbook, and Obsidian finance vault.
+            </p>
+          </div>
+          <div class="card-actions">
+            <a class="btn" href="https://tolga571.github.io/sololedger-lite/" target="_blank" rel="noopener">Try Rate Calculator</a>
+            <a class="btn btn-primary" href="https://jumpertheme.gumroad.com/l/sololedger-pro/SOLO40" target="_blank" rel="noopener">Get Pro OS ($2.40)</a>
+          </div>
+        </div>
+      </article>
+
+      <article class="card" data-cat="dev">
+        <img src="assets/nextjs.png" alt="Next.js 16 and TypeScript 5 Interview Flashcards preview" />
+        <div class="card-body">
+          <div>
+            <div class="card-top">
+              <h2 class="card-title">Next.js 16 &amp; TypeScript 5 Interview Pack</h2>
+              <span class="price-pill num">$2.00 One-Time</span>
+            </div>
+            <p class="card-desc">
+              30+ high-signal senior engineering Q&amp;A cards on App Router caching, RSC boundaries, Server Actions, and strict TypeScript unions + interactive browser quiz.
+            </p>
+          </div>
+          <div class="card-actions">
+            <a class="btn" href="https://tolga571.github.io/nextjs-interview-lite/" target="_blank" rel="noopener">Try 8-Card Quiz</a>
+            <a class="btn btn-primary" href="https://jumpertheme.gumroad.com/l/nextjs-interview-flashcards" target="_blank" rel="noopener">Download Pack ($2.00)</a>
+          </div>
+        </div>
+      </article>
+    </main>
+
+    <footer class="footer">
+      <span>Built by Tolga Osmanli · All MIT demos run locally in your browser.</span>
+      <div style="display:flex;gap:14px;">
+        <a href="https://jumpertheme.gumroad.com/" target="_blank" rel="noopener">Gumroad Store</a>
+        <a href="https://github.com/tolga571" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://www.linkedin.com/in/tolga-gultekin/" target="_blank" rel="noopener">LinkedIn</a>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    document.querySelectorAll(".filter-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        const cat = btn.getAttribute("data-cat");
+        document.querySelectorAll(".card").forEach(c => {
+          c.classList.toggle("hidden", cat !== "all" && c.getAttribute("data-cat") !== cat);
+        });
+      });
+    });
+    document.getElementById("themeBtn").addEventListener("click", () => {
+      const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", next);
+      document.getElementById("themeBtn").textContent = next === "dark" ? "Light Mode" : "Dark Mode";
+    });
+  </script>
+</body>
+</html>
