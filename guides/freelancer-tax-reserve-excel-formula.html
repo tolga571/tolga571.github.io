@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Freelancer Hourly Rate, 25% Tax Reserve &amp; Subscription Burn Formulas — Tolga Studio</title>
+  <meta name="description" content="Real spreadsheets and offline HTML formulas for calculating net freelance hourly rate after taxes, unpaid admin hours, payment gateway fees, and SaaS burn." />
+  <style>
+    :root {
+      --bg: #141413; --surface: #1b1b19; --raised: #242320;
+      --ink: #efece6; --ink-2: #b9b3a8; --line: rgba(239,236,230,0.12);
+      --accent: #166534; --accent-hover: #14532d;
+      --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      --mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+    }
+    * { box-sizing: border-box; }
+    body { margin:0; background:var(--bg); color:var(--ink); font-family:var(--font); line-height:1.6; }
+    .wrap { max-width: 820px; margin: 0 auto; padding: 28px 16px 64px; }
+    .top { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:28px; padding-bottom:16px; border-bottom:1px solid var(--line); }
+    a.link { color:var(--ink-2); text-decoration:none; font-size:13px; }
+    a.link:hover { color:var(--ink); }
+    h1 { font-size:32px; line-height:1.15; letter-spacing:-0.02em; margin:0 0 12px; }
+    .lead { color:var(--ink-2); font-size:16px; margin:0 0 28px; }
+    .sec { background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:20px; margin-bottom:16px; }
+    .sec h2 { font-size:18px; margin:0 0 8px; }
+    .sec p { color:var(--ink-2); margin:0 0 12px; font-size:14px; }
+    pre { margin:0; background:var(--raised); border:1px solid var(--line); border-radius:8px; padding:14px; overflow-x:auto; font-family:var(--mono); font-size:12px; color:var(--ink); }
+    .cta { margin-top:28px; background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:24px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; }
+    .btn { display:inline-flex; align-items:center; padding:10px 16px; border-radius:8px; border:1px solid var(--line); background:var(--raised); color:var(--ink); text-decoration:none; font-weight:500; font-size:14px; }
+    .btn-primary { background:var(--accent); border-color:var(--accent); color:#fff; }
+    .btn-primary:hover { background:var(--accent-hover); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <nav class="top">
+      <a class="link" href="https://tolga571.github.io/">← Back to Tolga Studio Hub</a>
+      <a class="link" href="https://jumpertheme.gumroad.com/" target="_blank" rel="noopener">Gumroad Store ($1–$5 Kits)</a>
+    </nav>
+    <h1>Freelancer Hourly Rate, 25% Tax Reserve &amp; Subscription Burn Formulas</h1>
+    <p class="lead">Real spreadsheets and offline HTML formulas for calculating net freelance hourly rate after taxes, unpaid admin hours, payment gateway fees, and SaaS burn.</p>
+    
+                <section class="sec">
+                  <h2>1. Separating Collected Income from Tax Reserve</h2>
+                  <p>Treating Stripe or Wise payouts as spendable profit causes year-end tax shocks. Route paid invoice sums immediately into a 25% Tax Reserve and calculate true spendable net margin.</p>
+                  <pre><code>=SUMIF(Invoices!F5:F50, "Paid", Invoices!E5:E50) * (1 - TaxRate)</code></pre>
+                </section>
+                
+                <section class="sec">
+                  <h2>2. Auditing Annual Software Subscription Burn</h2>
+                  <p>Twelve small $15-$29 SaaS tools quietly drain $2,500+/year. Normalize every monthly and annual tool onto an annualized column to spot silent profit leaks.</p>
+                  <pre><code>=SUMIF(Subscriptions!E5:E40, "Yes", Subscriptions!F5:F40)</code></pre>
+                </section>
+                
+                <section class="sec">
+                  <h2>3. Calculating Your True Billable Floor Rate</h2>
+                  <p>Dividing desired annual income by 2,080 hours drastically underprices freelance work because 25-35% of hours go to sales, scoping, and admin.</p>
+                  <pre><code>Min Hourly Rate = (Target Net / (1 - TaxPct) + Annual Overhead) / Billable Hours</code></pre>
+                </section>
+                
+    <section class="cta">
+      <a class="btn" href="https://tolga571.github.io/sololedger-lite/" target="_blank" rel="noopener">Try Free Freelancer Rate Calculator</a>
+      <a class="btn btn-primary" href="https://jumpertheme.gumroad.com/l/sololedger-pro/FIRST10" target="_blank" rel="noopener">Get SoloLedger Pro App + 28-Formula Excel + Obsidian ($1.60 w/ FIRST10)</a>
+    </section>
+  </div>
+</body>
+</html>

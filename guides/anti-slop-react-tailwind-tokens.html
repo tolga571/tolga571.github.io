@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Anti-Slop UI Rules for React 19, Tailwind CSS v4 &amp; Coding Agents — Tolga Studio</title>
+  <meta name="description" content="How to stop AI coding assistants from generating generic purple gradients: single neutral ramps, 4px spacing grids, tabular numerals, and AGENTS.md constraints." />
+  <style>
+    :root {
+      --bg: #141413; --surface: #1b1b19; --raised: #242320;
+      --ink: #efece6; --ink-2: #b9b3a8; --line: rgba(239,236,230,0.12);
+      --accent: #166534; --accent-hover: #14532d;
+      --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      --mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+    }
+    * { box-sizing: border-box; }
+    body { margin:0; background:var(--bg); color:var(--ink); font-family:var(--font); line-height:1.6; }
+    .wrap { max-width: 820px; margin: 0 auto; padding: 28px 16px 64px; }
+    .top { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:28px; padding-bottom:16px; border-bottom:1px solid var(--line); }
+    a.link { color:var(--ink-2); text-decoration:none; font-size:13px; }
+    a.link:hover { color:var(--ink); }
+    h1 { font-size:32px; line-height:1.15; letter-spacing:-0.02em; margin:0 0 12px; }
+    .lead { color:var(--ink-2); font-size:16px; margin:0 0 28px; }
+    .sec { background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:20px; margin-bottom:16px; }
+    .sec h2 { font-size:18px; margin:0 0 8px; }
+    .sec p { color:var(--ink-2); margin:0 0 12px; font-size:14px; }
+    pre { margin:0; background:var(--raised); border:1px solid var(--line); border-radius:8px; padding:14px; overflow-x:auto; font-family:var(--mono); font-size:12px; color:var(--ink); }
+    .cta { margin-top:28px; background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:24px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; }
+    .btn { display:inline-flex; align-items:center; padding:10px 16px; border-radius:8px; border:1px solid var(--line); background:var(--raised); color:var(--ink); text-decoration:none; font-weight:500; font-size:14px; }
+    .btn-primary { background:var(--accent); border-color:var(--accent); color:#fff; }
+    .btn-primary:hover { background:var(--accent-hover); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <nav class="top">
+      <a class="link" href="https://tolga571.github.io/">← Back to Tolga Studio Hub</a>
+      <a class="link" href="https://jumpertheme.gumroad.com/" target="_blank" rel="noopener">Gumroad Store ($1–$5 Kits)</a>
+    </nav>
+    <h1>Anti-Slop UI Rules for React 19, Tailwind CSS v4 &amp; Coding Agents</h1>
+    <p class="lead">How to stop AI coding assistants from generating generic purple gradients: single neutral ramps, 4px spacing grids, tabular numerals, and AGENTS.md constraints.</p>
+    
+                <section class="sec">
+                  <h2>1. Pick One Temperature-Matched Neutral Ramp</h2>
+                  <p>Mixing cool slate grays with warm off-white surfaces creates subtle muddiness. Lock your canvas, raised card surface, hairline border, and secondary text to one Graphite or Warm Paper CSS custom property ramp.</p>
+                  <pre><code>:root {
+  --bg: #fafafa;
+  --surface: #ffffff;
+  --border: rgba(23, 23, 23, 0.1);
+  --ink-2: #525252;
+}</code></pre>
+                </section>
+                
+                <section class="sec">
+                  <h2>2. Enforce tabular-nums on Financial Tables &amp; KPIs</h2>
+                  <p>Proportional digits cause columns and live counters to jitter horizontally whenever numbers update. Apply font-variant-numeric: tabular-nums on every metric card, invoice cell, and chart axis.</p>
+                  <pre><code>.metric-value {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}</code></pre>
+                </section>
+                
+                <section class="sec">
+                  <h2>3. Put Design Constraints Directly in AGENTS.md</h2>
+                  <p>Code agents revert to gradient pills and random shadow glows unless explicit forbidden patterns live in your repo root AGENTS.md or CLAUDE.md.</p>
+                  <pre><code># AGENTS.md Rule
+- No multi-hue hero gradients or glowing box-shadows
+- Keep spacing strictly on multiples of 4px (4, 8, 12, 16, 24, 32)</code></pre>
+                </section>
+                
+    <section class="cta">
+      <a class="btn" href="https://tolga571.github.io/quietcraft-ui-lite/" target="_blank" rel="noopener">Open Free React 19 Token Starter (MIT)</a>
+      <a class="btn btn-primary" href="https://jumpertheme.gumroad.com/l/quietcraft-ui-pro/FIRST10" target="_blank" rel="noopener">Get QuietCraft UI Pro 16-Block Kit ($2.00 w/ FIRST10)</a>
+    </section>
+  </div>
+</body>
+</html>
