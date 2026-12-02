@@ -2,6 +2,7 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://tolga571.github.io/</loc><priority>1.0</priority></url>
   <url><loc>https://tolga571.github.io/n8n-auditor/</loc><priority>0.95</priority></url>
+  <url><loc>https://tolga571.github.io/agent-audit/</loc><priority>0.95</priority></url>
   <url><loc>https://tolga571.github.io/scopeforge-lite/</loc><priority>0.9</priority></url>
   <url><loc>https://tolga571.github.io/quietcraft-ui-lite/</loc><priority>0.9</priority></url>
   <url><loc>https://tolga571.github.io/sololedger-lite/</loc><priority>0.9</priority></url>

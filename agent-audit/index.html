@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Free Claude Code &amp; Cursor Token-Budget Auditor — Measure Idle CLAUDE.md &amp; MCP Burn</title>
+  <meta name="description" content="Paste your CLAUDE.md, AGENTS.md, .cursorrules, or .mcp.json locally in your browser to calculate idle per-turn token overhead and catch context rot before hitting session limits." />
+  <style>
+    :root {
+      --bg: #141413; --surface: #1b1b19; --raised: #242320;
+      --ink: #efece6; --ink-2: #b9b3a8; --muted: #8a847a;
+      --line: rgba(239,236,230,0.12); --accent: #166534; --accent-hover: #14532d;
+      --crit: #ef4444; --high: #f59e0b; --ok: #22c55e;
+      --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      --mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font); font-size: 14px; line-height: 1.55; }
+    .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+    .wrap { max-width: 1080px; margin: 0 auto; padding: 24px 16px 64px; }
+    .nav { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; padding: 12px 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); margin-bottom: 28px; }
+    .nav a { color: var(--ink-2); text-decoration: none; font-weight: 500; }
+    .nav a:hover { color: var(--ink); }
+    h1 { font-size: 32px; line-height: 1.12; letter-spacing: -0.025em; margin: 0 0 10px; }
+    .lead { color: var(--ink-2); font-size: 15px; margin: 0 0 24px; max-width: 68ch; }
+    .layout { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 20px; display: flex; flex-direction: column; gap: 12px; }
+    textarea { width: 100%; min-height: 220px; background: #10100f; color: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding: 12px; font-family: var(--mono); font-size: 12px; resize: vertical; }
+    label { font-size: 12px; color: var(--ink-2); font-weight: 600; }
+    input[type="number"] { width: 100%; background: #10100f; color: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; font-family: var(--mono); font-size: 13px; }
+    .btn { display: inline-flex; align-items: center; gap: 6px; padding: 9px 14px; border-radius: 8px; border: 1px solid var(--line); background: var(--raised); color: var(--ink); font-weight: 500; text-decoration: none; cursor: pointer; }
+    .btn:hover { background: #2c2b27; }
+    .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .score-box { display: flex; justify-content: space-between; align-items: center; padding: 14px 16px; background: var(--raised); border: 1px solid var(--line); border-radius: 8px; }
+    .score-num { font-size: 24px; font-weight: 700; }
+    .finding { border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; background: #171715; }
+    .sev-high { color: var(--high); font-size: 11px; font-weight: 700; text-transform: uppercase; }
+    .sev-ok { color: var(--ok); font-size: 13px; font-weight: 600; }
+    .cta-bar { margin-top: 24px; padding: 20px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; }
+    @media (max-width: 820px) { .layout { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <nav class="nav">
+      <a href="https://tolga571.github.io/">← Tolga Studio Hub</a>
+      <div style="display:flex;gap:14px;align-items:center;">
+        <a href="https://github.com/tolga571/agent-context-audit" target="_blank" rel="noopener">GitHub CLI (MIT)</a>
+        <a class="btn btn-primary" href="https://jumpertheme.gumroad.com/l/agent-guardrails-pro" target="_blank" rel="noopener">Get Hooks Kit ($29)</a>
+      </div>
+    </nav>
+
+    <h1>Agent Context &amp; Token-Budget Auditor (Client-Side)</h1>
+    <p class="lead">Measure how many idle tokens your <code>CLAUDE.md</code>, <code>.cursorrules</code>, and MCP tool schemas burn on every turn before you type a single prompt.</p>
+
+    <div class="layout">
+      <section class="panel">
+        <label for="rulesInput">Paste CLAUDE.md / AGENTS.md / .cursorrules</label>
+        <textarea id="rulesInput" spellcheck="false"></textarea>
+        <label for="mcpCount">Active MCP Servers Count</label>
+        <input id="mcpCount" type="number" min="0" max="30" value="4" />
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <button id="scanBtn" class="btn btn-primary" type="button">Calculate Baseline Burn</button>
+          <button id="sampleBtn" class="btn" type="button">Load Bloated Sample</button>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="score-box">
+          <div>
+            <div style="font-size:12px;color:var(--ink-2);">IDLE TURN OVERHEAD</div>
+            <div id="lineMeta" style="font-weight:600;margin-top:2px;">-- lines</div>
+          </div>
+          <div id="tokVal" class="score-num mono">-- tok/turn</div>
+        </div>
+        <div id="findingsBox" style="display:grid;gap:10px;"></div>
+      </section>
+    </div>
+
+    <div class="cta-bar">
+      <div>
+        <strong>Need deterministic enforcement instead of prose suggestions?</strong>
+        <div style="color:var(--ink-2);font-size:13px;">AgentGuardrails Pro ($29): Fail-closed PreToolUse hooks (.env/keys/shell block), MAX_RETRIES=2 bounded Stop verification gate, and .claude/.cursor templates.</div>
+      </div>
+      <a class="btn btn-primary" href="https://jumpertheme.gumroad.com/l/agent-guardrails-pro" target="_blank" rel="noopener">Get AgentGuardrails Pro ($29)</a>
+    </div>
+  </div>
+
+  <script>
+    const SAMPLE = Array.from({ length: 240 }, (_, i) => `- Rule ${i + 1}: Never read .env files, always follow strict formatting, and verify every build cleanly.`).join("\n");
+    function scan() {
+      const text = document.getElementById("rulesInput").value || "";
+      const mcp = Math.max(0, Number(document.getElementById("mcpCount").value || 0));
+      const lines = text ? text.split(/\r?\n/).length : 0;
+      const ruleTokens = Math.ceil(text.length / 4);
+      const total = ruleTokens + mcp * 3500;
+      document.getElementById("lineMeta").textContent = `${lines} lines · ~${ruleTokens.toLocaleString()} rule tokens · ${mcp} MCP servers`;
+      const tv = document.getElementById("tokVal");
+      tv.textContent = `~${total.toLocaleString()} tok`;
+      tv.style.color = total > 10000 ? "var(--crit)" : total > 4500 ? "var(--high)" : "var(--ok)";
+      const findings = [];
+      if (lines > 200) findings.push({ title: "MONOLITHIC_INSTRUCTION_FILE", msg: `${lines} lines loaded every turn. Split path rules into .cursor/rules/*.mdc or .claude/rules/ and move hard invariants into PreToolUse hooks.` });
+      if (mcp > 3) findings.push({ title: "MCP_SCHEMA_TOKEN_TAX", msg: `${mcp} active MCP servers burn ~${(mcp * 3500).toLocaleString()} idle tokens/turn on schema definitions alone.` });
+      document.getElementById("findingsBox").innerHTML = findings.length
+        ? findings.map(f => `<div class="finding"><div class="sev-high">${f.title}</div><div style="margin-top:4px;">${f.msg}</div></div>`).join("")
+        : `<div class="finding sev-ok">Lean baseline configuration. Pair with deterministic PreToolUse + Stop hooks for hard safety.</div>`;
+    }
+    document.getElementById("scanBtn").addEventListener("click", scan);
+    document.getElementById("sampleBtn").addEventListener("click", () => {
+      document.getElementById("rulesInput").value = SAMPLE;
+      document.getElementById("mcpCount").value = "4";
+      scan();
+    });
+    document.getElementById("sampleBtn").click();
+  </script>
+</body>
+</html>
