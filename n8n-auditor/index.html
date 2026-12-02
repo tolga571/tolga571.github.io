@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Free n8n Workflow Reliability Auditor — Catch Silent continueOnFail &amp; LLM Traps</title>
+  <meta name="description" content="Paste any exported n8n workflow JSON locally in your browser (100% client-side, zero upload) to detect silent continueOnFail traps, missing errorWorkflows, unvalidated LLM writes, and leaked keys." />
+  <style>
+    :root {
+      --bg: #141413; --surface: #1b1b19; --raised: #242320;
+      --ink: #efece6; --ink-2: #b9b3a8; --muted: #8a847a;
+      --line: rgba(239,236,230,0.12); --accent: #166534; --accent-hover: #14532d;
+      --crit: #ef4444; --high: #f59e0b; --ok: #22c55e;
+      --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      --mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font); font-size: 14px; line-height: 1.55; }
+    .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+    .wrap { max-width: 1080px; margin: 0 auto; padding: 24px 16px 64px; }
+    .nav { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; padding: 12px 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); margin-bottom: 28px; }
+    .nav a { color: var(--ink-2); text-decoration: none; font-weight: 500; }
+    .nav a:hover { color: var(--ink); }
+    h1 { font-size: 32px; line-height: 1.12; letter-spacing: -0.025em; margin: 0 0 10px; }
+    .lead { color: var(--ink-2); font-size: 15px; margin: 0 0 24px; max-width: 68ch; }
+    .layout { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 20px; display: flex; flex-direction: column; gap: 14px; }
+    textarea { width: 100%; min-height: 360px; background: #10100f; color: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding: 14px; font-family: var(--mono); font-size: 12px; resize: vertical; }
+    .actions { display: flex; gap: 10px; flex-wrap: wrap; }
+    .btn { display: inline-flex; align-items: center; gap: 6px; padding: 9px 14px; border-radius: 8px; border: 1px solid var(--line); background: var(--raised); color: var(--ink); font-weight: 500; text-decoration: none; cursor: pointer; }
+    .btn:hover { background: #2c2b27; }
+    .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .score-box { display: flex; justify-content: space-between; align-items: center; padding: 14px 16px; background: var(--raised); border: 1px solid var(--line); border-radius: 8px; }
+    .score-num { font-size: 26px; font-weight: 700; }
+    .finding { border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; background: #171715; }
+    .sev { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; }
+    .sev-critical { color: var(--crit); }
+    .sev-high { color: var(--high); }
+    .sev-medium { color: var(--ink-2); }
+    .fix { color: var(--ink-2); font-size: 13px; margin-top: 6px; }
+    .cta-bar { margin-top: 24px; padding: 20px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; }
+    @media (max-width: 820px) { .layout { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <nav class="nav">
+      <a href="https://tolga571.github.io/">← Tolga Studio Hub</a>
+      <div style="display:flex;gap:14px;align-items:center;">
+        <a href="https://github.com/tolga571/n8n-workflow-auditor" target="_blank" rel="noopener">GitHub CLI (MIT)</a>
+        <a class="btn btn-primary" href="https://jumpertheme.gumroad.com/l/n8n-production-guardrails" target="_blank" rel="noopener">Get Pro Fix Pack ($29)</a>
+      </div>
+    </nav>
+
+    <h1>n8n Workflow Reliability Auditor (100% Client-Side)</h1>
+    <p class="lead">Paste any exported n8n workflow JSON below. Everything runs locally in your browser—nothing leaves your machine. Catches silent <code>continueOnFail</code> traps, missing <code>errorWorkflow</code>, unvalidated LLM writes, and leaked secrets.</p>
+
+    <div class="layout">
+      <section class="panel">
+        <div class="actions">
+          <button id="auditBtn" class="btn btn-primary" type="button">Audit Workflow JSON</button>
+          <button id="sampleBtn" class="btn" type="button">Load Broken Sample</button>
+          <input id="fileInput" type="file" accept=".json" style="color:var(--ink-2);font-size:13px;" />
+        </div>
+        <textarea id="jsonInput" spellcheck="false" placeholder="Paste exported n8n workflow JSON here..."></textarea>
+      </section>
+
+      <section class="panel">
+        <div class="score-box">
+          <div>
+            <div style="font-size:12px;color:var(--ink-2);">RELIABILITY SCORE</div>
+            <div id="wfTitle" style="font-weight:600;margin-top:2px;">Waiting for workflow JSON</div>
+          </div>
+          <div id="scoreVal" class="score-num mono">--/100</div>
+        </div>
+        <div id="findingsList" style="display:grid;gap:10px;"></div>
+      </section>
+    </div>
+
+    <div class="cta-bar">
+      <div>
+        <strong>Need the 4 drop-in sub-workflows + auto-patcher CLI?</strong>
+        <div style="color:var(--ink-2);font-size:13px;">Global Error Triage + DLQ, Smart 429/502 Backoff vs 400 Fast-Fail, LLM JSON Repair Gate, and n8n-guard patcher.</div>
+      </div>
+      <a class="btn btn-primary" href="https://jumpertheme.gumroad.com/l/n8n-production-guardrails" target="_blank" rel="noopener">Download Pro Guardrails ($29)</a>
+    </div>
+  </div>
+
+  <script>
+    const SAMPLE = {
+      name: "Broken Lead Enrichment Pipeline",
+      nodes: [
+        { id: "1", name: "Webhook", type: "n8n-nodes-base.webhook", parameters: { path: "leads", authentication: "none" } },
+        { id: "2", name: "OpenAI Enrich", type: "@n8n/n8n-nodes-langchain.openAi", continueOnFail: true, parameters: { model: "gpt-4o-mini" } },
+        { id: "3", name: "Insert Postgres", type: "n8n-nodes-base.postgres", parameters: { operation: "insert", table: "leads" } }
+      ],
+      connections: {
+        "Webhook": { main: [[{ node: "OpenAI Enrich", type: "main", index: 0 }]] },
+        "OpenAI Enrich": { main: [[{ node: "Insert Postgres", type: "main", index: 0 }]] }
+      },
+      settings: {}
+    };
+
+    const PENALTY = { critical: 22, high: 14, medium: 8, low: 4 };
+    const LLM_HINTS = ["openai", "anthropic", "langchain", "lmchat", "agent", "gemini", "ollama"];
+    const SINK_HINTS = ["postgres", "mysql", "supabase", "airtable", "googlesheets", "hubspot", "notion", "mongodb"];
+    const SECRETS = [
+      { name: "sk_ API key", re: /\bsk-[A-Za-z0-9_-]{16,}\b/ },
+      { name: "GitHub PAT", re: /\bgh[pousr]_[A-Za-z0-9]{20,}\b/ },
+      { name: "Bearer token", re: /Bearer\s+[A-Za-z0-9._-]{16,}/i }
+    ];
+
+    function esc(s) {
+      return String(s).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
+    }
+
+    function runAudit(wf) {
+      if (!wf || !Array.isArray(wf.nodes)) throw new Error("Invalid n8n workflow JSON: missing nodes array.");
+      const nodes = wf.nodes;
+      const conns = wf.connections || {};
+      const settings = wf.settings || {};
+      const findings = [];
+      const isErrWf = nodes.some(n => String(n.type || "").toLowerCase().includes("errortrigger"));
+      if (!isErrWf && !settings.errorWorkflow) {
+        findings.push({ severity: "high", ruleId: "MISSING_ERROR_WORKFLOW", node: "(workflow.settings)", message: "No settings.errorWorkflow configured.", fix: "Attach a Global Error Trigger workflow ID." });
+      }
+      for (const n of nodes) {
+        const t = String(n.type || "").toLowerCase();
+        const name = n.name || "Unnamed";
+        if (n.continueOnFail === true || n.onError === "continueRegularOutput") {
+          findings.push({ severity: "critical", ruleId: "SILENT_CONTINUE_ON_FAIL", node: name, message: "Marks failed executions green silently.", fix: "Switch to continueErrorOutput and wire port 2 to a DLQ." });
+        }
+        if (t.includes("httprequest") && !n.retryOnFail) {
+          findings.push({ severity: "medium", ruleId: "HTTP_NO_RETRY", node: name, message: "HTTP Request has retryOnFail disabled.", fix: "Route 429/502 errors through exponential backoff." });
+        }
+        if (LLM_HINTS.some(h => t.includes(h))) {
+          const outs = conns[name]?.main?.[0] || [];
+          for (const edge of outs) {
+            const target = nodes.find(x => x.name === edge.node);
+            if (target && SINK_HINTS.some(s => String(target.type || "").toLowerCase().includes(s))) {
+              findings.push({ severity: "high", ruleId: "LLM_UNVALIDATED_TO_SINK", node: `${name} -> ${edge.node}`, message: "LLM output writes directly to sink without {} or schema check.", fix: "Insert an LLM JSON Validator gate before database writes." });
+            }
+          }
+        }
+        if (t.endsWith(".webhook") && String(n.parameters?.authentication || "none") === "none") {
+          findings.push({ severity: "high", ruleId: "UNAUTHENTICATED_WEBHOOK", node: name, message: "Public webhook has authentication='none'.", fix: "Enable Header Auth or HMAC signature verification." });
+        }
+        const blob = JSON.stringify(n.parameters || {});
+        for (const p of SECRETS) {
+          if (p.re.test(blob)) {
+            findings.push({ severity: "critical", ruleId: "HARDCODED_SECRET", node: name, message: `Possible hardcoded ${p.name} inside node parameters.`, fix: "Move into n8n Credentials or $env." });
+            break;
+          }
+        }
+      }
+      const score = Math.max(0, 100 - findings.reduce((a, f) => a + (PENALTY[f.severity] || 5), 0));
+      return { name: wf.name || "Workflow", nodeCount: nodes.length, score, findings };
+    }
+
+    function render(res) {
+      document.getElementById("wfTitle").textContent = `${res.name} (${res.nodeCount} nodes)`;
+      const sv = document.getElementById("scoreVal");
+      sv.textContent = `${res.score}/100`;
+      sv.style.color = res.score >= 85 ? "var(--ok)" : res.score >= 60 ? "var(--high)" : "var(--crit)";
+      const box = document.getElementById("findingsList");
+      box.innerHTML = res.findings.length
+        ? res.findings.map(f => `<div class="finding"><div class="sev sev-${esc(f.severity)}">${esc(f.severity)} · ${esc(f.ruleId)} · ${esc(f.node)}</div><div style="margin-top:4px;">${esc(f.message)}</div><div class="fix">Fix: ${esc(f.fix)}</div></div>`).join("")
+        : `<div class="finding" style="color:var(--ok);">No silent-failure traps detected.</div>`;
+    }
+
+    document.getElementById("auditBtn").addEventListener("click", () => {
+      try {
+        render(runAudit(JSON.parse(document.getElementById("jsonInput").value)));
+      } catch (e) {
+        document.getElementById("findingsList").innerHTML = `<div class="finding sev-critical">${esc(e.message)}</div>`;
+      }
+    });
+    document.getElementById("sampleBtn").addEventListener("click", () => {
+      document.getElementById("jsonInput").value = JSON.stringify(SAMPLE, null, 2);
+      render(runAudit(SAMPLE));
+    });
+    document.getElementById("fileInput").addEventListener("change", async (e) => {
+      const f = e.target.files[0];
+      if (!f) return;
+      document.getElementById("jsonInput").value = await f.text();
+      document.getElementById("auditBtn").click();
+    });
+    document.getElementById("sampleBtn").click();
+  </script>
+</body>
+</html>
