@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Claude Code &amp; Cursor PreToolUse + Bounded Stop Hooks (Windows, macOS, Linux) — Tolga Studio</title>
+  <meta name="description" content="Why CLAUDE.md prose gets ignored under context pressure, how to block .env reads with exit code 2 PreToolUse hooks, and how to stop infinite token-burning Stop loops." />
+  <style>
+    :root {
+      --bg: #141413; --surface: #1b1b19; --raised: #242320;
+      --ink: #efece6; --ink-2: #b9b3a8; --line: rgba(239,236,230,0.12);
+      --accent: #166534; --accent-hover: #14532d;
+      --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      --mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+    }
+    * { box-sizing: border-box; }
+    body { margin:0; background:var(--bg); color:var(--ink); font-family:var(--font); line-height:1.6; }
+    .wrap { max-width: 820px; margin: 0 auto; padding: 28px 16px 64px; }
+    .top { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:28px; padding-bottom:16px; border-bottom:1px solid var(--line); }
+    a.link { color:var(--ink-2); text-decoration:none; font-size:13px; }
+    a.link:hover { color:var(--ink); }
+    h1 { font-size:32px; line-height:1.15; letter-spacing:-0.02em; margin:0 0 12px; }
+    .lead { color:var(--ink-2); font-size:16px; margin:0 0 28px; }
+    .sec { background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:20px; margin-bottom:16px; }
+    .sec h2 { font-size:18px; margin:0 0 8px; }
+    .sec p { color:var(--ink-2); margin:0 0 12px; font-size:14px; }
+    pre { margin:0; background:var(--raised); border:1px solid var(--line); border-radius:8px; padding:14px; overflow-x:auto; font-family:var(--mono); font-size:12px; color:var(--ink); }
+    .cta { margin-top:28px; background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:24px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; }
+    .btn { display:inline-flex; align-items:center; padding:10px 16px; border-radius:8px; border:1px solid var(--line); background:var(--raised); color:var(--ink); text-decoration:none; font-weight:500; font-size:14px; }
+    .btn-primary { background:var(--accent); border-color:var(--accent); color:#fff; }
+    .btn-primary:hover { background:var(--accent-hover); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <nav class="top">
+      <a class="link" href="https://tolga571.github.io/">← Back to Tolga Studio Hub</a>
+      <a class="link" href="https://jumpertheme.gumroad.com/" target="_blank" rel="noopener">Gumroad Store</a>
+    </nav>
+    <h1>Claude Code &amp; Cursor PreToolUse + Bounded Stop Hooks</h1>
+    <p class="lead">Prose in CLAUDE.md and .cursorrules is context, not enforcement. Use cross-platform Node.js hooks to fail closed on secrets and cap verification retries.</p>
+    <section class="sec">
+      <h2>1. Measure Idle Token Burn Before Editing</h2>
+      <p>Monolithic 300-line CLAUDE.md files and multiple MCP servers can burn 10,000+ idle tokens on every turn before you type a prompt. Audit your workspace first.</p>
+      <pre><code>git clone https://github.com/tolga571/agent-context-audit.git
+node ./agent-context-audit/bin/audit.mjs .</code></pre>
+    </section>
+    <section class="sec">
+      <h2>2. Deterministic PreToolUse Blocking (Exit Code 2)</h2>
+      <p>Use Node.js instead of jq/bash so the exact same hook runs on Windows, macOS, and Linux. Return exit code 2 to block .env reads or destructive git commands deterministically.</p>
+      <pre><code>if (/\.env(\.[A-Za-z0-9_-]+)?$/i.test(filePath)) {
+  console.error(`Blocked sensitive file read: ${filePath}`);
+  process.exit(2);
+}</code></pre>
+    </section>
+    <section class="sec">
+      <h2>3. Bounded Stop Verification (No Infinite Token Loops)</h2>
+      <p>Track stop_hook_active and a local retry counter capped at MAX_RETRIES=2 so failed unit tests feed stderr back twice instead of draining your monthly quota.</p>
+      <pre><code>if (payload.stop_hook_active &amp;&amp; retries &gt;= MAX_RETRIES) {
+  process.exit(0); // break loop safely
+}</code></pre>
+    </section>
+    <section class="cta">
+      <a class="btn" href="https://github.com/tolga571/agent-context-audit" target="_blank" rel="noopener">Run Free Context Audit CLI</a>
+      <a class="btn btn-primary" href="https://jumpertheme.gumroad.com/l/agent-guardrails-pro" target="_blank" rel="noopener">Get AgentGuardrails Pro ($29)</a>
+    </section>
+  </div>
+</body>
+</html>
